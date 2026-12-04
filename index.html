@@ -18,7 +18,10 @@
 <script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add("embed")</script>
 <style>
 :root{--yellow:#ffd028;--red:#ff4468;--teal:#3fe0dc;--ink:#0c0e14;--cam:#161a26;--text:#f2f3f7;--muted:#8d93a8;--line:rgba(255,255,255,.13);
-  --jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--mono:"SF Mono",Menlo,Consolas,monospace}
+  --jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;--mono:"SF Mono",Menlo,Consolas,monospace;
+  /* bright, friendly motion: ease-out for entrances, sine for idle, a little pop on press */
+  --motion-out:cubic-bezier(.22,1,.36,1);--motion-in:cubic-bezier(.3,0,1,1);--motion-sine:cubic-bezier(.37,0,.63,1);
+  --motion-pop:cubic-bezier(.34,1.35,.64,1);--motion-quick:.14s;--motion-std:.28s;--motion-slow:.45s}
 *{box-sizing:border-box}
 /* no blue tap flash on phones (the stage and its buttons show their own state) */
 html{-webkit-tap-highlight-color:transparent}
@@ -30,6 +33,10 @@ main{max-width:1280px;margin:0 auto;padding:16px}
   background:radial-gradient(70% 60% at 30% 40%,rgba(63,224,220,.06),transparent 70%),
     repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 64px),
     repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 64px),var(--ink)}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(55% 50% at 28% 38%,rgba(63,224,220,.1),transparent 70%);
+  animation:stageGlow 8s var(--motion-sine) infinite alternate}
+@keyframes stageGlow{from{opacity:.55}to{opacity:1}}
 #stage>*{position:absolute}
 .brand{left:72px;top:40px;font:800 34px var(--jp);color:var(--yellow);letter-spacing:2px;display:flex;gap:22px;align-items:baseline}
 /* the station's logo (one-colour shapes): painted in the station's yellow through a mask, so any logo fits the dark stage */
@@ -43,25 +50,27 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .epsel{position:relative;align-self:center;letter-spacing:normal;display:flex;align-items:center;gap:10px}
 /* one episode back (older) / forward (newer), either side of the date */
 .epnav{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:rgba(22,25,35,.6);display:grid;place-items:center;
-  cursor:pointer;padding:0;transition:border-color .2s,background .2s,opacity .2s}
+  cursor:pointer;padding:0;transition:border-color var(--motion-quick),background var(--motion-quick),opacity var(--motion-quick),transform var(--motion-quick) var(--motion-pop)}
 .epnav::before{content:"";width:10px;height:10px;border-left:3px solid var(--text);border-bottom:3px solid var(--text);transform:translateX(2px) rotate(45deg)}
 #epNext::before{transform:translateX(-2px) rotate(-135deg)}
-.epnav:hover:not(:disabled){border-color:var(--yellow);background:rgba(255,208,40,.08)}
+.epnav:hover:not(:disabled){border-color:var(--yellow);background:rgba(255,208,40,.08);transform:scale(1.06)}
+.epnav:active:not(:disabled){transform:scale(.94)}
 .epnav:hover:not(:disabled)::before{border-color:var(--yellow)}
 .epnav:disabled{opacity:.25;cursor:default}
 .epnav[hidden]{display:none}
 #sdate{display:flex;align-items:center;gap:14px;padding:5px 6px 5px 20px;margin-left:-4px;border:2px solid var(--line);border-radius:999px;
-  background:rgba(22,25,35,.6);color:var(--text);font:600 26px var(--jp);letter-spacing:1px;cursor:pointer;transition:border-color .2s,background .2s}
-#sdate i{width:34px;height:34px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  background:rgba(22,25,35,.6);color:var(--text);font:600 26px var(--jp);letter-spacing:1px;cursor:pointer;transition:border-color var(--motion-quick),background var(--motion-quick),transform var(--motion-quick) var(--motion-pop)}
+#sdate i{width:34px;height:34px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;transition:transform .3s var(--motion-out)}
 #sdate i::before{content:"";width:9px;height:9px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-2px) rotate(45deg)}
 #sdate:hover:not(:disabled),.epsel.open #sdate{border-color:var(--yellow);background:rgba(255,208,40,.08)}
+#sdate:active:not(:disabled){transform:scale(.98)}
 .epsel.open #sdate i{transform:rotate(180deg)}
 #sdate:disabled{border-color:transparent;background:none;cursor:default;padding-left:4px;color:var(--muted)}
 #sdate:disabled i{display:none}
 #eplist{position:absolute;left:-4px;top:calc(100% + 14px);z-index:30;width:860px;max-height:640px;overflow:auto;padding:12px;
   background:#0e1017;border:2px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.6);
   display:flex;flex-direction:column;gap:4px;opacity:0;visibility:hidden;transform:translateY(-10px);
-  transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility .2s}
+  transition:opacity .2s,transform .25s var(--motion-out),visibility .2s}
 .epsel.open #eplist{opacity:1;visibility:visible;transform:none}
 #eplist .hd{font:700 20px var(--mono);color:var(--muted);letter-spacing:4px;padding:8px 18px 6px}
 #eplist button{position:relative;display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:24px;padding:14px 20px;
@@ -85,12 +94,12 @@ main{max-width:1280px;margin:0 auto;padding:16px}
   border:2px solid var(--line);border-radius:999px;padding:6px 18px;transition:color .3s,border-color .3s}
 .onair i{width:14px;height:14px;border-radius:50%;background:var(--muted)}
 .playing .onair{color:var(--red);border-color:rgba(255,68,104,.6)}
-.playing .onair i{background:var(--red);animation:blink 1.2s infinite}
-@keyframes blink{50%{opacity:.25}}
+.playing .onair i{background:var(--red);animation:blink 2s var(--motion-sine) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 /* left panel */
 /* the table of contents on the left edge: one number per topic, the current one lit; click to jump there */
 #toc{left:34px;top:150px;width:68px;display:flex;flex-direction:column;gap:14px}
-#toc{transition:width .45s cubic-bezier(.2,.8,.2,1)}
+#toc{transition:width .45s var(--motion-out)}
 #toc button{display:flex;align-items:center;gap:18px;height:68px;border:2px solid var(--line);border-radius:12px;background:rgba(22,25,35,.82);
   color:var(--muted);font:700 28px var(--mono);cursor:pointer;padding:0 0 0 17px;overflow:hidden;white-space:nowrap;text-align:left;
   transition:background .2s,color .2s,border-color .2s}
@@ -103,7 +112,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #panel li.more{cursor:pointer}
 #panel li.more:hover .pt,#panel li.more.open .pt{color:var(--yellow)}
 #panel li .detail p.none{color:var(--muted);background:rgba(255,255,255,.04);border-left-color:var(--line)}
-#panel li .detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+#panel li .detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--motion-out)}
 #panel li .detail>div{overflow:hidden}
 #panel li .detail p{margin:14px 0 0;padding:14px 22px;font-size:30px;line-height:1.55;color:#d6d8e0;font-weight:500;
   background:rgba(255,208,40,.07);border-left:4px solid var(--yellow);border-radius:6px}
@@ -111,8 +120,8 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 /* making room: what the viewer reaches for grows, and the rest shrinks or steps aside
    - contents (hover): the list opens with the titles, the panel shrinks to its right
    - link card (hover): the card grows a little where it is, the panel and she shrink in place */
-#panel{transform-origin:0 0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-#card img{transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+#panel{transform-origin:0 0;transition:transform .45s var(--motion-out)}
+#card img{transition:width .45s var(--motion-out),height .45s var(--motion-out)}
 @media (hover:hover){
 #stage:has(#toc:hover) #toc{width:440px}
 #stage:has(#toc:hover) #toc button span{opacity:1}
@@ -129,7 +138,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #panel .tag::before{content:"";width:8px;height:34px;background:var(--red)}
 #panel h2{font-size:66px;line-height:1.28;margin:28px 0 40px;font-weight:800;word-break:auto-phrase;text-wrap:balance}
 #panel ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:26px}
-#panel li{font-size:40px;line-height:1.4;padding-left:52px;position:relative;opacity:0;animation:rise .5s ease-out forwards}
+#panel li{font-size:40px;line-height:1.4;padding-left:52px;position:relative;opacity:0;animation:rise var(--motion-std) var(--motion-out) forwards}
 #panel li::before{content:"▸";position:absolute;left:4px;color:var(--yellow)}
 #panel .big{font-size:104px;line-height:1.12;font-weight:900;color:var(--yellow);margin:8px 0 26px;letter-spacing:2px}
 #panel .date{font-size:44px;font-weight:700;margin-bottom:44px}
@@ -148,24 +157,24 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 @keyframes copied{30%{opacity:.35}}
 #panel .closing-title{font-size:44px;line-height:1.5;color:var(--text);font-weight:700}
 #panel a.pick{display:block;margin-top:34px;border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--text);text-decoration:none;
-  background:#0f1219;opacity:0;animation:rise .5s ease-out .4s forwards;transition:border-color .2s}
+  background:#0f1219;opacity:0;animation:rise var(--motion-std) var(--motion-out) .18s forwards;transition:border-color var(--motion-quick)}
 #panel a.pick img{display:block;width:100%;aspect-ratio:1.91;object-fit:cover}
 #panel a.pick span{display:block;padding:12px 20px;font:700 28px var(--jp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #panel a.pick span::before{content:"PICK";font:700 22px var(--mono);color:var(--yellow);letter-spacing:3px;margin-right:16px}
 #panel a.pick i{font-style:normal;color:var(--yellow);margin-left:10px;opacity:0;transition:opacity .2s}
 #panel a.pick:hover{border-color:var(--yellow)}
 #panel a.pick:hover i{opacity:1}
-.enter{animation:slide .45s ease-out}
-@keyframes slide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.enter{animation:slide var(--motion-slow) var(--motion-out)}
+@keyframes slide{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
 /* the camera with her in it: big for the opening and closing, small (bottom right) while a news item shows its link card */
 #cam{left:992px;top:150px;width:896px;height:768px;background:var(--cam);border-radius:6px;
-  transition:left .6s cubic-bezier(.2,.8,.2,1),top .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1),height .6s cubic-bezier(.2,.8,.2,1)}
+  transition:left .6s var(--motion-out),top .6s var(--motion-out),width .6s var(--motion-out),height .6s var(--motion-out)}
 .has-card #cam{left:1411px;top:530px;width:477px;height:409px}
 /* today's weather, in the room left of her small camera (while a news item shows its link card); a click: the viewer's own area */
 #wx{left:992px;top:530px;width:395px;height:409px;padding:26px 28px 20px;text-align:left;cursor:default;
   background:rgba(22,25,35,.82);border:1px solid var(--line);border-radius:14px;color:var(--text);font-family:var(--jp);
-  opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1),border-color .2s}
+  opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity var(--motion-slow) var(--motion-out),transform var(--motion-slow) var(--motion-out),border-color var(--motion-quick)}
 .has-card #wx{opacity:1;pointer-events:auto;transform:none}
 #wx .body{display:flex;flex-direction:column;height:100%}
 #wx svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -181,7 +190,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #wxlist{position:absolute;right:-1px;bottom:calc(100% + 12px);z-index:30;width:420px;max-height:500px;overflow:auto;padding:10px;
   background:#0e1017;border:2px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);
   display:flex;flex-direction:column;gap:2px;opacity:0;visibility:hidden;transform:translateY(10px);
-  transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1),visibility .2s}
+  transition:opacity .2s,transform .25s var(--motion-out),visibility .2s}
 #wx.open #wxlist{opacity:1;visibility:visible;transform:none}
 #wxlist .gh{font:700 17px var(--mono);color:var(--muted);letter-spacing:3px;padding:12px 16px 4px}
 #wxlist button{display:flex;align-items:center;gap:12px;padding:10px 16px;border:0;border-radius:10px;background:none;color:var(--text);
@@ -209,8 +218,8 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 /* the link card: the site's own share preview; the image is loaded from the site, text only if it cannot be */
 #card{left:992px;top:150px;width:896px;height:360px;display:flex;gap:20px;padding:18px;background:rgba(22,25,35,.92);
   border:1px solid var(--line);border-radius:14px;color:var(--text);text-decoration:none;opacity:0;pointer-events:none;
-  transform:translateY(-12px);transition:opacity .45s ease .25s,transform .45s ease .25s,border-color .2s,
-    left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1)}
+  transform:translateY(14px);transition:opacity var(--motion-slow) var(--motion-out) .12s,transform var(--motion-slow) var(--motion-out) .12s,border-color var(--motion-quick),
+    left var(--motion-slow) var(--motion-out),top var(--motion-slow) var(--motion-out),width var(--motion-slow) var(--motion-out),height var(--motion-slow) var(--motion-out)}
 .has-card #card{opacity:1;pointer-events:auto;transform:none}
 #card:hover{border-color:var(--yellow)}
 #card img{width:620px;height:324px;object-fit:cover;border-radius:8px;background:#0f1219;flex:none}
@@ -224,7 +233,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #card.noimg .desc{display:-webkit-box}
 #card .open{margin-top:auto;font:700 16px var(--mono);color:var(--muted);letter-spacing:2px}
 #cam img,#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px}
-#cam video{opacity:0;transition:opacity .16s linear}
+#cam video{opacity:0;transition:opacity .2s var(--motion-out)}
 #cam video.on{opacity:1}
 #cam canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6px}
 #cam [hidden]{display:none}
@@ -233,14 +242,16 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #cam .c3{left:-14px;bottom:-14px;border-right:0;border-top:0}#cam .c4{right:-14px;bottom:-14px;border-left:0;border-top:0}
 #cam .rec{left:24px;top:20px;position:absolute;font:700 22px var(--mono);letter-spacing:3px;color:var(--text);display:flex;gap:10px;align-items:center;opacity:.85}
 #cam .rec i{width:12px;height:12px;border-radius:50%;background:var(--red)}
+.playing #cam .rec i{animation:blink 2s var(--motion-sine) infinite .2s}
 /* a short name tag on the caster's picture (station.json "caster": her name or her voice); it travels with embeds and screenshots */
 #cam .credit{position:absolute;right:14px;bottom:10px;max-width:calc(100% - 28px);font:500 21px/1.3 var(--jp);color:rgba(233,235,242,.55);text-shadow:0 1px 3px rgba(0,0,0,.8);text-align:right;pointer-events:none}
 .has-card #cam .credit{right:10px;bottom:7px;font-size:16px}
 /* caption and progress */
 #cap{left:60px;right:60px;top:952px;height:84px;display:flex;align-items:center;justify-content:center;text-align:center}
 #cap span{font-size:46px;font-weight:800;line-height:1.3;padding:8px 26px;border-radius:10px;background:rgba(0,0,0,.5);
-  text-shadow:0 2px 0 #000;max-width:1800px;transition:opacity .15s}
-#cap span:empty{opacity:0}
+  text-shadow:0 2px 0 #000;max-width:1800px;display:inline-block;
+  transition:opacity .18s var(--motion-out),transform .22s var(--motion-out);transform:translateY(0)}
+#cap span:empty,#cap span.out{opacity:0;transform:translateY(8px)}
 #bar{left:0;right:0;bottom:0;height:8px;background:rgba(255,255,255,.08)}
 #bar b{display:block;height:100%;width:0;background:var(--yellow)}
 #bar i{position:absolute;top:0;width:3px;height:100%;background:rgba(0,0,0,.6)}
@@ -257,19 +268,29 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 #cover .resume[hidden]{display:none}
 #cover .resume button{border:1px solid var(--line);border-radius:999px;background:none;color:var(--muted);font:600 13px var(--jp);padding:4px 12px}
 #cover .resume button:hover{color:var(--text);border-color:var(--muted)}
-#cover .play{width:14%;aspect-ratio:1;border-radius:50%;background:var(--yellow);display:grid;place-items:center;box-shadow:0 6px 30px rgba(0,0,0,.5);padding:0}
-#cover svg{width:38%;margin-left:8%;fill:var(--ink)}
+#cover .play{position:relative;width:14%;aspect-ratio:1;border-radius:50%;background:var(--yellow);display:grid;place-items:center;
+  box-shadow:0 6px 30px rgba(0,0,0,.5);padding:0;
+  transition:transform var(--motion-quick) var(--motion-pop),box-shadow var(--motion-quick) var(--motion-out)}
+#cover .play::after{content:"";position:absolute;inset:-10%;border-radius:50%;border:3px solid rgba(255,208,40,.4);
+  animation:playRing 2.8s var(--motion-sine) infinite;pointer-events:none}
+@keyframes playRing{0%,100%{transform:scale(1);opacity:.45}50%{transform:scale(1.08);opacity:.12}}
+#cover .play:hover{transform:scale(1.05);box-shadow:0 8px 34px rgba(255,208,40,.28)}
+#cover .play:active{transform:scale(.94);box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#cover svg{width:38%;margin-left:8%;fill:var(--ink);position:relative;z-index:1}
 /* a click on the stage: what it just did (play / stop) shows in the middle for a moment and fades */
 #flash{position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(7,8,12,.6);border:2px solid rgba(255,208,40,.5);
   display:grid;place-items:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
 #flash svg{width:34%;fill:var(--yellow)}
 #flash.play svg{margin-left:8%}
-#flash.go{animation:flash .65s ease-out}
-@keyframes flash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.8)}35%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+#flash.go{animation:flash .42s var(--motion-out)}
+@keyframes flash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.88)}40%{opacity:.8;transform:translate(-50%,-50%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 #loading{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font-size:14px;color:var(--muted)}
 /* controls under the stage */
 .controls{display:flex;align-items:center;gap:12px;margin:12px 0 4px}
-.controls button.pp{width:44px;height:44px;border-radius:50%;border:0;background:var(--yellow);display:grid;place-items:center;cursor:pointer;flex:none}
+.controls button.pp{width:44px;height:44px;border-radius:50%;border:0;background:var(--yellow);display:grid;place-items:center;cursor:pointer;flex:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);transition:transform var(--motion-quick) var(--motion-pop),box-shadow var(--motion-quick) var(--motion-out)}
+.controls button.pp:hover{transform:scale(1.06)}
+.controls button.pp:active{transform:scale(.94);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .controls button.pp svg{width:16px;fill:var(--ink)}
 .controls #seek{flex:1;accent-color:var(--yellow)}
 /* sound on / off and volume, the slider opens on hover like a video site */
@@ -277,7 +298,7 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .sound button{width:40px;height:40px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--text)}
 .sound button:hover{background:#1a1d27}
 .sound svg{width:24px;height:24px;fill:currentColor}
-.sound input{width:0;opacity:0;accent-color:var(--yellow);transition:width .2s ease,opacity .2s ease;margin:0}
+.sound input{width:0;opacity:0;accent-color:var(--yellow);transition:width var(--motion-std) var(--motion-out),opacity var(--motion-quick) var(--motion-out);margin:0}
 .sound:hover input,.sound:focus-within input{width:84px;opacity:1;margin:0 6px 0 2px}
 /* on the stage, a badge while the sound is off (click it to turn the sound on) */
 #mutedBadge{position:absolute;left:3.6%;top:9.5%;display:none;align-items:center;gap:8px;padding:6px 12px;border:0;border-radius:999px;
@@ -287,12 +308,15 @@ main{max-width:1280px;margin:0 auto;padding:16px}
 .controls .time{font:13px var(--mono);color:var(--muted);white-space:nowrap}
 /* playback speed: a click steps 1x -> 1.25x -> 1.5x -> 0.75x (the voice keeps its pitch) */
 #rate{flex:none;min-width:52px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--muted);
-  font:700 13px var(--mono);cursor:pointer;transition:color .2s,border-color .2s}
+  font:700 13px var(--mono);cursor:pointer;transition:color var(--motion-quick),border-color var(--motion-quick),background var(--motion-quick),transform var(--motion-quick) var(--motion-pop)}
+#rate:active{transform:scale(.96)}
 #rate:hover{color:var(--text);border-color:var(--muted)}
 #rate.on{color:var(--ink);background:var(--yellow);border-color:var(--yellow)}
 /* share this episode: the link to its share page (share/<date>-<lang>.html, made by tools/share.py) */
 #share{display:flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:999px;
-  background:#12151d;color:var(--text);font:600 13px var(--jp);cursor:pointer}
+  background:#12151d;color:var(--text);font:600 13px var(--jp);cursor:pointer;
+  transition:border-color var(--motion-quick),color var(--motion-quick),transform var(--motion-quick) var(--motion-pop)}
+#share:active{transform:scale(.96)}
 #share svg{width:16px;height:16px;fill:currentColor}
 #share:hover{border-color:var(--yellow);color:var(--yellow)}
 #share[hidden]{display:none}
@@ -444,6 +468,17 @@ html.phone .sound input{display:none}
 html.phone .controls .time{font-size:12px}
 html.phone #share{padding:0 9px}
 html.phone #share span{display:none}
+@media (prefers-reduced-motion:reduce){
+  #stage::before,#cover .play::after,.playing .onair i,.playing #cam .rec i{animation:none !important}
+  #cover .play::after{opacity:0}
+  .enter,#panel li,#panel a.pick{animation:none !important;opacity:1 !important;transform:none !important}
+  #flash.go{animation:none;opacity:0}
+  #cover .play,.controls button.pp,.epnav,#sdate,#share,#rate{transition:border-color .1s,background .1s,color .1s,opacity .1s !important;transform:none !important;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+  .controls button.pp{box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  #cap span{transition:opacity .12s;transform:none !important}
+  #card,#wx{transition:opacity .2s,border-color .2s,left 0s,top 0s,width 0s,height 0s;transform:none}
+  #cam video{transition:opacity .12s}
+}
 </style>
 </head>
 <body>
@@ -604,14 +639,15 @@ document.addEventListener("pointermove", e => {
                 Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * .35)) / (r.height / 2)))];
   SP.pointerAt = performance.now();
 });
-const MOUTH_HOLD = 80;    // ms a mouth shape is held at least: faster changes read as chattering
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MOUTH_HOLD = 90;    // ms a mouth shape is held at least: faster changes read as chattering
 const VERT = "attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }";
 const FRAG = `precision mediump float;
 uniform sampler2D col, dep; uniform vec2 look; uniform float t, hasDep; uniform vec3 bg; varying vec2 v;
 void main() {
   vec2 uv = v;
   float d = hasDep > .5 ? texture2D(dep, uv).r : .5;
-  uv.y += sin(t * 1.7) * .0035 * smoothstep(.45, 1., uv.y);                      // breathing: the body rises a little
+  uv.y += sin(t * 1.55) * .004 * smoothstep(.45, 1., uv.y);                       // breathing: a slow sine, the body rises a little
   // the head turns: nearer parts move more. Each pixel is taken from where it came from, found by stepping from near to
   // far until the depth there is reached, so the outline of the face moves with what is inside it (a mouth stays on the face)
   if (hasDep > .5) {
@@ -680,7 +716,7 @@ function spriteFrame(t, now, speaking, kind) {
   let want = 0;
   if (speaking) {
     const lv = ep?.mouth, live = voiceLevel();
-    want = live !== null ? live : lv ? +(lv.levels[Math.floor(t * lv.fps)] || 0) : (Math.floor(now / 160) % 3 === 0 ? 1 : 2);
+    want = live !== null ? live : lv ? +(lv.levels[Math.floor(t * lv.fps)] || 0) : (Math.sin(now / 90) > .15 ? 2 : 1);
   }
   // change shape only after holding the current one a while, and one step at a time (closed <-> half <-> open)
   if (want !== SP.mouth && now - SP.mouthAt >= MOUTH_HOLD) { SP.mouth += Math.sign(want - SP.mouth); SP.mouthAt = now; }
@@ -696,13 +732,15 @@ function spriteFrame(t, now, speaking, kind) {
     gaze = [(a.x + a.width / 2 - c.x - c.width / 2) / (c.width / 2), (a.y + a.height / 2 - c.y - c.height / 2) / (c.height / 2)]
       .map(v => Math.max(-1, Math.min(1, v)));
   }
-  const target = now - SP.pointerAt < 4000 && SP.pointer ? SP.pointer
-    : gaze || [Math.sin(now / 2300) * .25, Math.sin(now / 3100) * .15];
-  SP.look = SP.look.map((v, i) => v + (target[i] - v) * .07);
+  const quiet = reduceMotion();
+  const target = quiet ? [0, 0]
+    : now - SP.pointerAt < 4000 && SP.pointer ? SP.pointer
+    : gaze || [Math.sin(now / 2600) * .22 + Math.sin(now / 7100) * .08, Math.sin(now / 3400) * .12 + Math.sin(now / 9300) * .05];
+  SP.look = SP.look.map((v, i) => v + (target[i] - v) * (quiet ? 1 : .07));
   // a blink: half closed, closed, half closed (without a "half" image: closed only); now and then a double blink
-  if (now > SP.nextBlink) { SP.blinkAt = now; SP.nextBlink = now + (Math.random() < .15 ? 260 : 2200 + Math.random() * 4000); }
+  if (now > SP.nextBlink) { SP.blinkAt = now; SP.nextBlink = now + (Math.random() < .15 ? 280 : 2400 + Math.random() * 4500); }
   const bt = now - (SP.blinkAt ?? -1e9), half = CHAR.eye?.half;
-  const blinkEye = bt < 40 ? half || CHAR.eye?.blink : bt < 120 ? CHAR.eye?.blink : bt < 170 ? half : null;
+  const blinkEye = bt < 50 ? half || CHAR.eye?.blink : bt < 140 ? CHAR.eye?.blink : bt < 200 ? half : null;
   // she smiles for the goodbye: an expression names an eye and / or a mouth image ({eye, mouth}; older packs: [eye, mouth])
   const ex = kind === "closing" ? CHAR.expressions?.smile : null;
   const exEye = Array.isArray(ex) ? ex[0] : ex?.eye, exMouth = Array.isArray(ex) ? ex[1] : ex?.mouth;
@@ -711,7 +749,7 @@ function spriteFrame(t, now, speaking, kind) {
   compose([eye, mouth].filter(Boolean));
   if (SP.gl) {
     const gl = SP.gl;
-    gl.uniform2f(SP.u.look, SP.look[0], SP.look[1] * .6); gl.uniform1f(SP.u.t, now / 1000);
+    gl.uniform2f(SP.u.look, SP.look[0], SP.look[1] * .6); gl.uniform1f(SP.u.t, reduceMotion() ? 0 : now / 1000);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   } else {
     const c = $("charcv").getContext("2d"); c.fillStyle = CHAR.background; c.fillRect(0, 0, SP.comp.width, SP.comp.height); c.drawImage(SP.comp, 0, 0);
@@ -722,13 +760,13 @@ function spriteFrame(t, now, speaking, kind) {
 function partHtml(p) {
   if (p.kind === "opening")
     return `<div class="tag">TODAY</div><div class="big">${headCopy(/^https:\/\//.test(STATION.repo || "") ? STATION.repo : "", (STATION.logo ? '<i class="logo"></i>' : "") + esc(st("name")).replace(/・/g, "・<wbr>"))}</div><div class="sub">${esc(st("tagline") || "")}</div><div class="date">${esc(dateFmt(ep.date))}</div>
-      <ol>${ep.news.map((n, j) => `<li data-n="${String(j + 1).padStart(2, "0")}" data-seg="${newsSeg(j)}" style="animation-delay:${0.25 + j * 0.12}s">${esc(n.label)}</li>`).join("")}</ol>`;
+      <ol>${ep.news.map((n, j) => `<li data-n="${String(j + 1).padStart(2, "0")}" data-seg="${newsSeg(j)}" style="animation-delay:${0.06 + j * 0.07}s">${esc(n.label)}</li>`).join("")}</ol>`;
   if (p.kind === "closing")
     return `<div class="tag">SEE YOU</div><div class="big">${tr("bye")}</div><div class="closing-title">${esc(ep.title)}</div>${pickHtml()}`;
   const n = ep.news[p.index];
   return `<div class="tag">NEWS ${String(p.index + 1).padStart(2, "0")} / ${String(ep.news.length).padStart(2, "0")}</div>
     <h2>${headCopy(n.label, esc(n.label))}</h2><ul>${n.points.map((x, j) =>
-      `<li class="more" data-point="${j}" tabindex="0" aria-expanded="false" style="animation-delay:${0.35 + j * 0.45}s"><span class="pt">${esc(x)}</span><div class="detail"><div>${
+      `<li class="more" data-point="${j}" tabindex="0" aria-expanded="false" style="animation-delay:${0.06 + j * 0.07}s"><span class="pt">${esc(x)}</span><div class="detail"><div>${
         n.details?.[j] ? `<p>${esc(n.details[j])}</p>` : `<p class="none">${tr("none")}</p>`}</div></div></li>`).join("")}</ul>`;
 }
 // the closing shows the image of today's highlight (the script's "highlight": which news the closing picks), linked to it
@@ -865,6 +903,23 @@ function showCard(link) {
 }
 $("card").addEventListener("click", () => audio.pause());
 
+// captions: fade and rise a little on each line, so the change is not a hard cut
+let capTimer = 0;
+function setCaption(cap) {
+  const el = $("cap").firstChild;
+  if (el.textContent === cap) return;
+  $("now").textContent = cap;
+  if (reduceMotion()) { clearTimeout(capTimer); el.classList.remove("out"); el.textContent = cap; return; }
+  if (!el.textContent) { el.textContent = cap; return; }
+  el.classList.add("out");
+  clearTimeout(capTimer);
+  capTimer = setTimeout(() => {
+    el.textContent = cap;
+    if (cap) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("out")));
+    else el.classList.remove("out");
+  }, 160);
+}
+
 // ---------- the clock: everything follows the audio position ----------
 function tick(now) {
   const speakingAt = t => !audio.paused && speech.some(([a, b]) => t >= a && t < b);
@@ -875,7 +930,7 @@ function tick(now) {
     showPart(t >= dur - 0.05 ? ep.segments.length - 1 : part);
     const line = ep.lines_timed.find(l => t >= l.start && t < l.end + 0.3);
     const cap = line ? line.show : "";
-    if ($("cap").firstChild.textContent !== cap) { $("cap").firstChild.textContent = cap; $("now").textContent = cap; }
+    setCaption(cap);
     if (CHAR.type !== "sprites") setTalking(speakingAt(t));
     $("bar").firstChild.style.width = (t / dur * 100) + "%";
     if (!seeking) $("seek").value = Math.round(t / dur * 1000);
