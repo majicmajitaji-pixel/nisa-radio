@@ -479,9 +479,36 @@ html.phone #share span{display:none}
   #card,#wx{transition:opacity .2s,border-color .2s,left 0s,top 0s,width 0s,height 0s;transform:none}
   #cam video{transition:opacity .12s}
 }
+
+/* The latest long-form master: the phone-ready MP4, played without rebuilding its graphics. */
+#daily-video[hidden]{display:none}
+#daily-video{max-width:500px;margin:0 auto;padding:16px;color:#fff9f0;font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+#daily-video .daily-head{display:flex;align-items:center;gap:10px;padding:1px 0 9px;border-bottom:1px solid #344660;color:#fff9f0;font-size:15px;font-weight:800}
+#daily-video .daily-mark{display:inline-block;flex:0 0 30px;height:30px;background:#ffd39a;-webkit-mask:url("logo.svg") center/contain no-repeat;mask:url("logo.svg") center/contain no-repeat}
+#daily-video .daily-date{margin:14px 0 3px;color:#ffd39a;font-size:12px;font-weight:700;letter-spacing:.08em}
+#daily-video h1{margin:0 0 13px;font-size:clamp(16px,4.5vw,22px);line-height:1.5;letter-spacing:.02em}
+#daily-video video{display:block;width:100%;aspect-ratio:9/16;max-height:78svh;border-radius:12px;margin:0 auto;background:#102341;object-fit:contain}
+#daily-video .daily-note,#daily-video footer{margin:12px 0 0;font-size:12px;line-height:1.65;color:#bdcee3}
+#daily-video .daily-note a,#daily-video footer a{color:#ffd39a}
+html.daily-video-open body{background:#101a2b}
+html.daily-video-open main{display:none!important}
+html.embed.daily-video-open #daily-video{max-width:none;padding:0}
+html.embed.daily-video-open #daily-video .daily-meta{display:none!important}
+html.embed.daily-video-open #daily-video video{max-height:100vh;border-radius:0}
+
 </style>
 </head>
 <body>
+<section id="daily-video" hidden aria-labelledby="daily-title">
+  <div class="daily-meta">
+    <div class="daily-head"><i class="daily-mark" aria-hidden="true"></i>朝の米国株・NISAラジオ</div>
+    <p class="daily-date" id="daily-date"></p>
+    <h1 id="daily-title"></h1>
+  </div>
+  <video id="daily-player" controls playsinline webkit-playsinline preload="metadata" aria-labelledby="daily-title"></video>
+  <p class="daily-note daily-meta" id="daily-note">再生ボタンを押すと音声が流れます。<a id="daily-direct">動画を直接開く</a></p>
+  <footer class="daily-meta">声：Microsoft Edge ニューラル音声（ja-JP-NanamiNeural）／ キャラクター：オリジナルのAI生成です<br>従来のプレーヤー：<a href="https://github.com/monoradio102/myradio">myradio</a>（<a href="LICENSE">MIT License</a>, Copyright (c) 2026 monoradio102）</footer>
+</section>
 <main>
   <div id="frame">
     <div id="stage">
@@ -1370,7 +1397,33 @@ async function init() {
   const pref = wantLang || saved || ((navigator.language || "").toLowerCase().startsWith("ja") ? "ja" : "en");
   load(eps.some(e => e.date === want) ? want : eps[0].date, pref);
 }
-init();
+
+async function openDailyVideo() {
+  try {
+    const res = await fetch("episodes.json", { cache: "no-store" });
+    if (!res.ok) return false;
+    const episodes = await res.json(), current = Array.isArray(episodes) ? episodes[0] : null;
+    const date = current?.date, info = current?.ja;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "") || info?.video !== "video/" + date + "-ja.mp4" || typeof info.title !== "string") return false;
+    const initialVideo = $("daily-player");
+    $("daily-date").textContent = dateJp(date) + " の放送";
+    $("daily-title").textContent = info.title;
+    const poster = "video/" + date + "-ja.jpg";
+    if (info.poster === poster) initialVideo.poster = poster;
+    const fallback = new URL(info.video, location.href).href;
+    $("daily-direct").href = fallback;
+    initialVideo.addEventListener("error", () => {
+      const note = $("daily-note");
+      note.firstChild.textContent = "動画を読み込めませんでした。少し待ってからページを再読み込みするか、直接開いてください。";
+      note.setAttribute("role", "status");
+    });
+    initialVideo.src = fallback;
+    $("daily-video").hidden = false;
+    document.documentElement.classList.add("daily-video-open");
+    return true;
+  } catch (_) { return false; }
+}
+openDailyVideo().then(shown => { if (!shown) init(); });
 </script>
 </body>
 </html>
